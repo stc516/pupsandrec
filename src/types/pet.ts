@@ -5,6 +5,15 @@ export type PetAchievement = {
   earnedAt: string;
 };
 
+export type HealthRecordType = 'vet-visit' | 'medication' | 'vaccination' | 'allergy' | 'other';
+
+export type HealthRecord = {
+  id: string;
+  type: HealthRecordType;
+  date: string;
+  notes: string;
+};
+
 export type PetProfile = {
   id: string;
   name: string;
@@ -21,5 +30,7 @@ export type PetProfile = {
   points: number;
   hometown: string;
   favoriteParks: string[];
+  notes: string;
+  healthRecords: HealthRecord[];
 };
 

@@ -1,4 +1,4 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 
 type QuickAction = {
   id: string;
@@ -20,27 +20,36 @@ export function QuickActionsBar({
   subtitle,
 }: QuickActionsBarProps) {
   return (
-    <View className="rounded-card bg-white p-4 shadow-sm">
-      <Text className="text-lg font-semibold text-slate-ink">{title}</Text>
+    <View className="rounded-card border border-slate-border bg-white p-4 shadow-sm">
+      <Text className="text-[11px] font-semibold uppercase tracking-[1.4px] text-slate-muted">Quick Actions</Text>
+      <Text className="mt-1 text-lg font-semibold text-slate-ink">{title}</Text>
       {subtitle ? (
-        <Text className="text-sm text-slate-muted">{subtitle}</Text>
+        <Text className="mt-1 text-sm text-slate-muted">{subtitle}</Text>
       ) : null}
-      <View className="mt-3 flex-row justify-between gap-3">
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 10, paddingRight: 8 }}
+        className="mt-3"
+      >
         {actions.map((action) => (
           <TouchableOpacity
             key={action.id}
-            className="flex-1 rounded-2xl border border-slate-border px-3 py-4"
+            className="w-[165px] rounded-2xl border border-slate-border bg-slate-surface/60 px-3 py-4"
             onPress={action.onPress}
             activeOpacity={0.8}
           >
-            <Text className="text-3xl">{action.icon}</Text>
+            <View className="h-10 w-10 items-center justify-center rounded-xl bg-white">
+              <Text className="text-2xl">{action.icon}</Text>
+            </View>
             <Text className="mt-2 text-base font-semibold text-slate-ink">
               {action.label}
             </Text>
-            <Text className="text-sm text-slate-muted">{action.description}</Text>
+            <Text className="mt-1 text-sm leading-5 text-slate-muted">{action.description}</Text>
+            <Text className="mt-2 text-xs font-semibold uppercase tracking-wide text-sky-brand">Open</Text>
           </TouchableOpacity>
         ))}
-      </View>
+      </ScrollView>
     </View>
   );
 }

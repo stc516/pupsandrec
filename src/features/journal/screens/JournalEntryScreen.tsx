@@ -1,24 +1,37 @@
+import { useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import SectionHeader from '@/components/sections/SectionHeader';
 import { useAppStore } from '@/state/appStore';
 import type { JournalStackParamList } from '@/navigation/types';
-import { sampleJournalEntries } from '../data/sampleEntries';
 
 type Props = NativeStackScreenProps<JournalStackParamList, 'JournalEntry'>;
 
 export function JournalEntryScreen({ route, navigation }: Props) {
   const { entryId } = route.params;
-  const entry =
-    sampleJournalEntries.find((item) => item.id === entryId) ?? sampleJournalEntries[0];
+  const entry = useAppStore((state) => state.journalEntries.find((item) => item.id === entryId));
 
-  const petsById = useAppStore((state) =>
-    state.pets.reduce<Record<string, string>>((acc, pet) => {
-      acc[pet.id] = pet.name;
-      return acc;
-    }, {}),
+  const pets = useAppStore((state) => state.pets);
+  const petsById = useMemo(
+    () =>
+      pets.reduce<Record<string, string>>((acc, pet) => {
+        acc[pet.id] = pet.name;
+        return acc;
+      }, {}),
+    [pets],
   );
+
+  if (!entry) {
+    return (
+      <ScreenContainer>
+        <SectionHeader title="Entry not found" actionLabel="Close" onActionPress={() => navigation.goBack()} />
+        <View className="rounded-card bg-white p-4 shadow-sm">
+          <Text className="text-sm text-slate-muted">This journal entry no longer exists.</Text>
+        </View>
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer>

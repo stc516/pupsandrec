@@ -18,17 +18,18 @@ export type JournalStackParamList = {
 
 export type MainTabParamList = {
   Home: undefined;
-  Feed: undefined;
   Activity: NavigatorScreenParams<ActivityStackParamList> | undefined;
   Journal: NavigatorScreenParams<JournalStackParamList> | undefined;
-  Medical: undefined;
-  Reminders: undefined;
+  Feed: undefined;
   Pets: NavigatorScreenParams<PetsStackParamList> | undefined;
   Settings: undefined;
 };
 
 export type RootStackParamList = {
-  MainTabs: undefined;
-  Modal: undefined;
+  MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
+  Explore: undefined;
+  Reminders: undefined;
+  Medical: { petId?: string } | undefined;
+  Training: undefined;
 };
 

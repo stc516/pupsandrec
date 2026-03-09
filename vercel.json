@@ -1,0 +1,3 @@
+{
+  "ignoreCommand": "echo \"Skipping deploy: mobile repository\" && exit 0"
+}

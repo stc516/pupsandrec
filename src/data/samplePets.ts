@@ -28,6 +28,21 @@ export const samplePets: PetProfile[] = [
     points: 1280,
     hometown: 'Portland, OR',
     favoriteParks: ['Forest Park', 'Mt. Tabor Off-Leash'],
+    notes: 'Loves long morning trail loops and focus games.',
+    healthRecords: [
+      {
+        id: 'bailey-health-1',
+        type: 'medication',
+        date: '2025-11-20',
+        notes: 'Joint supplement started, daily with dinner.',
+      },
+      {
+        id: 'bailey-health-2',
+        type: 'vet-visit',
+        date: '2025-10-05',
+        notes: 'Annual wellness checkup, all clear.',
+      },
+    ],
   },
   {
     id: 'meiomi',
@@ -55,6 +70,15 @@ export const samplePets: PetProfile[] = [
     points: 840,
     hometown: 'Seattle, WA',
     favoriteParks: ['Green Lake Park', 'Magnuson Dog Beach'],
+    notes: 'Energetic and social at the park.',
+    healthRecords: [
+      {
+        id: 'meiomi-health-1',
+        type: 'vaccination',
+        date: '2025-09-18',
+        notes: 'Booster completed.',
+      },
+    ],
   },
 ];
 

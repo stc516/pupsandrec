@@ -24,48 +24,57 @@ export function PostCard({ post, onPressPet, onPressCard }: PostCardProps) {
 
   return (
     <CardWrapper
-      className="mb-6 rounded-card bg-white pb-4 shadow-sm"
+      className="mb-6 overflow-hidden rounded-card border border-slate-border bg-white pb-4 shadow-sm"
       activeOpacity={0.9}
       onPress={onPressCard}
     >
       {onPressPet ? (
         <TouchableOpacity
-          className="flex-row items-center gap-3 px-4 py-3"
+          className="flex-row items-center gap-3 px-4 py-4"
           onPress={onPressPet}
           activeOpacity={0.85}
         >
           <Image source={{ uri: post.petAvatar }} className="h-10 w-10 rounded-full" />
           <View className="flex-1">
             <Text className="font-semibold text-slate-ink">{post.petName}</Text>
-            <Text className="text-xs uppercase tracking-wide text-slate-muted">
+            <Text className="mt-1 text-xs uppercase tracking-wide text-slate-muted">
               {post.timestamp}
             </Text>
           </View>
-          <Text className="text-slate-muted">•••</Text>
+          <View className="rounded-pill bg-slate-surface px-3 py-1">
+            <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-muted">Post</Text>
+          </View>
         </TouchableOpacity>
       ) : (
-        <View className="flex-row items-center gap-3 px-4 py-3">
+        <View className="flex-row items-center gap-3 px-4 py-4">
           <Image source={{ uri: post.petAvatar }} className="h-10 w-10 rounded-full" />
           <View className="flex-1">
             <Text className="font-semibold text-slate-ink">{post.petName}</Text>
-            <Text className="text-xs uppercase tracking-wide text-slate-muted">
+            <Text className="mt-1 text-xs uppercase tracking-wide text-slate-muted">
               {post.timestamp}
             </Text>
           </View>
-          <Text className="text-slate-muted">•••</Text>
+          <View className="rounded-pill bg-slate-surface px-3 py-1">
+            <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-muted">Post</Text>
+          </View>
         </View>
       )}
 
       <Image source={{ uri: post.mediaUrl }} className="h-72 w-full" />
 
       <View className="px-4 pt-4">
-        <Text className="text-base text-slate-ink">{post.caption}</Text>
-        <Text className="mt-2 text-sm text-sky-brand">#{post.tags.join(' #')}</Text>
-        <View className="mt-3 flex-row gap-4">
-          <Text className="text-xs text-slate-muted">
+        <Text className="text-base leading-6 text-slate-ink">{post.caption}</Text>
+        {post.tags.length > 0 ? (
+          <View className="mt-3 rounded-2xl bg-sky-brand/10 px-3 py-2">
+            <Text className="text-sm font-medium text-sky-brand">#{post.tags.join(' #')}</Text>
+          </View>
+        ) : null}
+        <View className="mt-4 flex-row items-center gap-4 border-t border-slate-border pt-3">
+          <Text className="text-xs font-medium text-slate-muted">
             ❤️ {post.likes.toLocaleString()}
           </Text>
-          <Text className="text-xs text-slate-muted">💬 {post.comments}</Text>
+          <Text className="text-xs font-medium text-slate-muted">💬 {post.comments}</Text>
+          <Text className="text-xs font-medium text-slate-muted">↗ Share</Text>
         </View>
       </View>
     </CardWrapper>

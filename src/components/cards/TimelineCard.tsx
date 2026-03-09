@@ -24,7 +24,7 @@ export function TimelineCard({
 }: TimelineCardProps) {
   const CardContent = (
     <View className="rounded-card border border-slate-border bg-white p-4 shadow-sm">
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row items-start gap-3">
         {icon ? (
           <View
             className="h-12 w-12 items-center justify-center rounded-2xl"
@@ -33,17 +33,24 @@ export function TimelineCard({
             <Text className="text-2xl">{icon}</Text>
           </View>
         ) : null}
-        <View className="flex-1">
+        <View className="flex-1 gap-1">
           <Text className="text-base font-semibold text-slate-ink">{title}</Text>
           <Text className="text-sm text-slate-muted">{subtitle}</Text>
+          {meta ? (
+            <View className="mt-2 rounded-2xl bg-slate-surface px-3 py-2">
+              <Text className="text-sm text-slate-muted">{meta}</Text>
+            </View>
+          ) : null}
         </View>
-        {badge ? (
-          <Text className="rounded-pill bg-slate-surface px-3 py-1 text-xs font-semibold text-slate-ink">
-            {badge}
-          </Text>
-        ) : null}
+        <View className="items-end gap-2">
+          {badge ? (
+            <Text className="rounded-pill bg-slate-surface px-3 py-1 text-xs font-semibold text-slate-ink">
+              {badge}
+            </Text>
+          ) : null}
+          {onPress ? <Text className="text-xs font-semibold text-slate-muted">Details ›</Text> : null}
+        </View>
       </View>
-      {meta ? <Text className="mt-3 text-sm text-slate-muted">{meta}</Text> : null}
       {children ? <View className="mt-3">{children}</View> : null}
     </View>
   );

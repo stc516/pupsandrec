@@ -1,5 +1,6 @@
 import { ComponentType } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text, View } from 'react-native';
 import ActivityNavigator from './ActivityNavigator';
 import JournalNavigator from './JournalNavigator';
@@ -9,9 +10,12 @@ import FeedScreen from '@/features/feed/screens/FeedScreen';
 import MedicalScreen from '@/features/medical/screens/MedicalScreen';
 import RemindersScreen from '@/features/reminders/screens/RemindersScreen';
 import SettingsScreen from '@/features/settings/screens/SettingsScreen';
-import type { MainTabParamList } from './types';
+import TrainingScreen from '@/features/training/screens/TrainingScreen';
+import ExploreScreen from '@/features/explore/screens/ExploreScreen';
+import type { MainTabParamList, RootStackParamList } from './types';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const tabScreens: Array<{
   name: keyof MainTabParamList;
@@ -20,11 +24,9 @@ const tabScreens: Array<{
   icon: string;
 }> = [
   { name: 'Home', component: HomeScreen, label: 'Home', icon: '🏠' },
-  { name: 'Feed', component: FeedScreen, label: 'Feed', icon: '🧵' },
   { name: 'Activity', component: ActivityNavigator, label: 'Activity', icon: '🗺️' },
   { name: 'Journal', component: JournalNavigator, label: 'Journal', icon: '📔' },
-  { name: 'Medical', component: MedicalScreen, label: 'Medical', icon: '💊' },
-  { name: 'Reminders', component: RemindersScreen, label: 'Reminders', icon: '⏰' },
+  { name: 'Feed', component: FeedScreen, label: 'Feed', icon: '🧵' },
   { name: 'Pets', component: PetsNavigator, label: 'Pets', icon: '🐾' },
   { name: 'Settings', component: SettingsScreen, label: 'Settings', icon: '⚙️' },
 ];
@@ -42,7 +44,7 @@ function TabIcon({ icon, focused }: { icon: string; focused: boolean }) {
   );
 }
 
-export function AppNavigator() {
+function MainTabsNavigator() {
   return (
     <Tab.Navigator
       initialRouteName="Home"
@@ -83,6 +85,18 @@ export function AppNavigator() {
         />
       ))}
     </Tab.Navigator>
+  );
+}
+
+export function AppNavigator() {
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="MainTabs" component={MainTabsNavigator} />
+      <Stack.Screen name="Explore" component={ExploreScreen} />
+      <Stack.Screen name="Reminders" component={RemindersScreen} />
+      <Stack.Screen name="Medical" component={MedicalScreen} />
+      <Stack.Screen name="Training" component={TrainingScreen} />
+    </Stack.Navigator>
   );
 }
 
