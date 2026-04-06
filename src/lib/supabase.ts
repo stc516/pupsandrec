@@ -1,6 +1,7 @@
 import 'react-native-url-polyfill/auto';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { parseSupabaseProjectRefFromUrl } from '@/lib/supabaseUrl';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import {
   SUPABASE_ANON_KEY as BUNDLED_SUPABASE_ANON_KEY,
@@ -47,14 +48,9 @@ export const getSupabaseClient = (): SupabaseClient => {
   return supabase;
 };
 
-export const getSupabaseProjectRef = () => {
-  try {
-    const host = new URL(supabaseUrl).host;
-    return host.split('.')[0] ?? '';
-  } catch {
-    return '';
-  }
-};
+export { parseSupabaseProjectRefFromUrl } from '@/lib/supabaseUrl';
+
+export const getSupabaseProjectRef = () => parseSupabaseProjectRefFromUrl(supabaseUrl);
 
 declare global {
   namespace NodeJS {
