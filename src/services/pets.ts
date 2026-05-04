@@ -1,3 +1,4 @@
+import ImageCropPicker from 'react-native-image-crop-picker';
 import { getSupabaseClient, supabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/state/appStore';
 import type { PetProfile } from '@/types/pet';
@@ -34,7 +35,7 @@ const mapPetRow = (row: any, existing?: PetProfile): PetProfile => ({
   birthday: row.birthday ?? existing?.birthday ?? birthdayFromAgeYears(row.age_years),
   weightLbs: Number(row.weight_lbs ?? existing?.weightLbs ?? 0),
   notes: row.notes ?? existing?.notes ?? '',
-  avatar: row.avatar_url ?? existing?.avatar ?? DEFAULT_AVATAR,
+  avatar: row.avatar_url || existing?.avatar || DEFAULT_AVATAR,
   color: row.color ?? existing?.color ?? 'Unknown',
   sex: row.sex ?? existing?.sex ?? 'female',
   gallery: row.gallery ?? existing?.gallery ?? [],
@@ -116,6 +117,39 @@ export const deletePet = async (userId: string, petId: string): Promise<void> =>
   const supabase = getSupabaseClient();
   const { error } = await supabase.from('pets').delete().eq('id', petId).eq('user_id', userId);
   if (error) throw error;
+};
+
+/**
+ * Opens the device photo library with a square crop UI, uploads the result to
+ * Supabase Storage (avatars/{userId}/{petId}.jpg), saves the public URL to the
+ * pets table, and returns the fully updated PetProfile.
+ *
+ * Throws with { code: 'E_PICKER_CANCELLED' } if the user cancels — callers
+ * should swallow that case silently.
+ */
+export const uploadPetAvatar = async (userId: string, petId: string): Promise<PetProfile> => {
+  const image = await ImageCropPicker.openPicker({
+    width: 800,
+    height: 800,
+    cropping: true,
+    mediaType: 'photo',
+  });
+
+  const response = await fetch(image.path);
+  const blob = await response.blob();
+
+  const supabase = getSupabaseClient();
+  const storagePath = `${userId}/${petId}.jpg`;
+
+  const { error: uploadError } = await supabase.storage
+    .from('avatars')
+    .upload(storagePath, blob, { contentType: 'image/jpeg', upsert: true });
+
+  if (uploadError) throw uploadError;
+
+  const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(storagePath);
+
+  return updatePet(userId, petId, { avatar: urlData.publicUrl });
 };
 
 export const hydratePetsCache = async (userId: string) => {

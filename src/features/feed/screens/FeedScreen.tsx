@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Alert, FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useTabScreenBottomPadding } from '@/hooks/useTabScreenBottomPadding';
 import { NavigationProp, useNavigation } from '@react-navigation/native';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import PostCard, { Post } from '@/components/cards/PostCard';
@@ -8,6 +9,7 @@ import AppHeader from '@/components/ui/AppHeader';
 import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import SectionHeader from '@/components/sections/SectionHeader';
+import HuskyMascot from '@/components/mascot/HuskyMascot';
 import {
   createFeedPost as createFeedPostRemote,
   deleteFeedPost as deleteFeedPostRemote,
@@ -37,16 +39,15 @@ export function FeedScreen() {
     mediaUrl: '',
     activityType: '',
   });
+  const listBottomPad = useTabScreenBottomPadding(24);
 
-  const fallbackAvatar =
-    'https://images.unsplash.com/photo-1548192759-98c07c6632ce?auto=format&fit=crop&w=900&q=80';
   const fallbackMedia =
     'https://images.unsplash.com/photo-1514986888952-8cd320577b68?auto=format&fit=crop&w=900&q=80';
   const activePetName = pets.find((pet) => pet.id === activePetId)?.name ?? 'Selected pet';
   const petMap = useMemo(
     () =>
-      pets.reduce<Record<string, { name: string; avatar: string }>>((acc, pet) => {
-        acc[pet.id] = { name: pet.name, avatar: pet.avatar };
+      pets.reduce<Record<string, { name: string; avatar: string; breed: string }>>((acc, pet) => {
+        acc[pet.id] = { name: pet.name, avatar: pet.avatar, breed: pet.breed };
         return acc;
       }, {}),
     [pets],
@@ -75,7 +76,8 @@ export function FeedScreen() {
       id: post.id,
       petId: primaryPetId,
       petName: pet?.name ?? 'Pack Post',
-      petAvatar: pet?.avatar ?? fallbackAvatar,
+      petBreed: pet?.breed ?? 'Dog',
+      petAvatar: pet?.avatar ?? '',
       mediaUrl: post.media[0] ?? fallbackMedia,
       caption: post.caption,
       tags: [
@@ -236,26 +238,26 @@ export function FeedScreen() {
             value={form.caption}
             onChangeText={(value) => setForm((prev) => ({ ...prev, caption: value }))}
             placeholder="Caption"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.mediaUrl}
             onChangeText={(value) => setForm((prev) => ({ ...prev, mediaUrl: value }))}
             placeholder="Media URL (optional)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.activityType}
             onChangeText={(value) => setForm((prev) => ({ ...prev, activityType: value }))}
             placeholder="Activity type (optional)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <View className="mt-2 flex-row flex-wrap gap-2">
             {pets.map((pet) => (
               <TouchableOpacity
                 key={pet.id}
                 className={`rounded-pill px-3 py-1 ${
-                  form.petId === pet.id ? 'bg-sky-brand/15' : 'border border-slate-border'
+                  form.petId === pet.id ? 'bg-sky-brand/15' : 'border-2 border-duo-border'
                 }`}
                 onPress={() => setForm((prev) => ({ ...prev, petId: pet.id }))}
               >
@@ -271,7 +273,7 @@ export function FeedScreen() {
               onPress={savePost}
             />
             <TouchableOpacity
-              className="flex-1 rounded-2xl border border-slate-border px-3 py-3"
+              className="flex-1 rounded-2xl border-2 border-duo-border px-3 py-3"
               onPress={() => {
                 setIsComposerOpen(false);
                 resetComposer();
@@ -291,7 +293,7 @@ export function FeedScreen() {
             typeof petId === 'string'
               ? () => {
                   setActivePet(petId);
-                  navigation.navigate('Pets', {
+                  navigation.navigate('Pack', {
                     screen: 'PetDetail',
                     params: { petId },
                   });
@@ -303,13 +305,13 @@ export function FeedScreen() {
               <PostCard post={item} onPressPet={handlePressPet} />
               <View className="-mt-2 mb-4 flex-row gap-2 px-2">
                 <TouchableOpacity
-                  className="rounded-pill border border-slate-border bg-white px-3 py-2"
+                  className="rounded-pill border-2 border-duo-border bg-white px-3 py-2"
                   onPress={() => startEdit(item.id)}
                 >
                   <Text className="text-xs font-semibold text-slate-ink">Edit</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  className="rounded-pill border border-slate-border bg-white px-3 py-2"
+                  className="rounded-pill border-2 border-duo-border bg-white px-3 py-2"
                   onPress={() => confirmRemovePost(item.id)}
                 >
                   <Text className="text-xs font-semibold text-slate-ink">Delete</Text>
@@ -319,13 +321,18 @@ export function FeedScreen() {
           );
         }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: listBottomPad }}
         ListEmptyComponent={
-          <Card className="border-dashed bg-slate-surface">
-            <Text className="text-base font-semibold text-slate-ink">No feed posts yet</Text>
-            <Text className="mt-1 text-sm text-slate-muted">
-              No posts for this pet yet. Switch to All Pets to see the global feed.
-            </Text>
+          <Card variant="soft">
+            <View className="flex-row items-center gap-3">
+              <HuskyMascot expression="CURIOUS" size={52} />
+              <View className="flex-1">
+                <Text className="text-base font-semibold text-slate-ink">No adventures yet</Text>
+                <Text className="mt-1 text-sm text-slate-muted">
+                  Bailey's ready when you are! Share a moment from your walk.
+                </Text>
+              </View>
+            </View>
             <PrimaryButton label="Create feed post" className="mt-3" onPress={startCreate} />
           </Card>
         }

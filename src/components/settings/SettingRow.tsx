@@ -20,7 +20,7 @@ export function SettingRow({
   const Container = onPress ? TouchableOpacity : View;
   return (
     <Container
-      className="flex-row items-center justify-between rounded-2xl border border-slate-border bg-white px-4 py-3"
+      className="flex-row items-center justify-between rounded-2xl border-2 border-duo-border bg-white px-4 py-3"
       onPress={onPress}
       activeOpacity={0.8}
     >
@@ -34,7 +34,7 @@ export function SettingRow({
         <Switch
           value={value}
           onValueChange={onValueChange}
-          trackColor={{ true: '#4ea8ff', false: '#cbd5f5' }}
+          trackColor={{ true: '#FF6B3D', false: '#FFF8F3' }}
           thumbColor="#ffffff"
         />
       ) : trailingText ? (

@@ -204,38 +204,32 @@ export function PetsScreen({ navigation }: Props) {
             value={form.name}
             onChangeText={(value) => setForm((prev) => ({ ...prev, name: value }))}
             placeholder="Name"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.breed}
             onChangeText={(value) => setForm((prev) => ({ ...prev, breed: value }))}
             placeholder="Breed"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.birthday}
             onChangeText={(value) => setForm((prev) => ({ ...prev, birthday: value }))}
             placeholder="Birthday (YYYY-MM-DD)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.weightLbs}
             onChangeText={(value) => setForm((prev) => ({ ...prev, weightLbs: value }))}
             placeholder="Weight (lbs)"
             keyboardType="numeric"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.notes}
             onChangeText={(value) => setForm((prev) => ({ ...prev, notes: value }))}
             placeholder="Notes"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
-          />
-          <TextInput
-            value={form.avatar}
-            onChangeText={(value) => setForm((prev) => ({ ...prev, avatar: value }))}
-            placeholder="Avatar URL (MVP placeholder for upload)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           {error ? <Text className="mt-2 text-xs text-rose-500">{error}</Text> : null}
           <View className="mt-3 flex-row gap-2">
@@ -246,7 +240,7 @@ export function PetsScreen({ navigation }: Props) {
             />
             {editingPetId ? (
               <TouchableOpacity
-                className="flex-1 rounded-2xl border border-slate-border px-3 py-3"
+                className="flex-1 rounded-2xl border-2 border-duo-border px-3 py-3"
                 onPress={() => {
                   setEditingPetId(null);
                   resetForm();
@@ -277,13 +271,13 @@ export function PetsScreen({ navigation }: Props) {
             />
             <View className="mb-4 -mt-2 flex-row gap-2">
               <TouchableOpacity
-                className="rounded-pill border border-slate-border bg-white px-3 py-2"
+                className="rounded-pill border-2 border-duo-border bg-white px-3 py-2"
                 onPress={() => handleStartEdit(item.id)}
               >
                 <Text className="text-xs font-semibold text-slate-ink">Edit</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="rounded-pill border border-slate-border bg-white px-3 py-2"
+                className="rounded-pill border-2 border-duo-border bg-white px-3 py-2"
                 onPress={() => confirmDeletePet(item.id)}
               >
                 <Text className="text-xs font-semibold text-slate-ink">Delete</Text>
@@ -292,7 +286,7 @@ export function PetsScreen({ navigation }: Props) {
           </View>
         )}
         ListFooterComponent={
-          <Card className="border-dashed bg-slate-surface">
+          <Card variant="soft">
             <Text className="text-base font-semibold text-slate-ink">
               Add another pet
             </Text>

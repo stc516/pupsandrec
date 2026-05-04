@@ -1,10 +1,12 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Text, TouchableOpacity, View } from 'react-native';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import SectionHeader from '@/components/sections/SectionHeader';
 import {
   TRAINING_PLANS,
   useAppStore,
 } from '@/state/appStore';
+import HuskyMascot from '@/components/mascot/HuskyMascot';
 
 const calculateCurrentDay = (startDateISO: string) => {
   const start = new Date(startDateISO);
@@ -43,16 +45,7 @@ export function TrainingScreen() {
     restartTrainingPlan,
   } = useAppStore();
   const activePet = pets.find((pet) => pet.id === activePetId) ?? pets[0];
-
-  if (!activePet) {
-    return (
-      <ScreenContainer>
-        <Text className="text-xl font-semibold text-slate-ink">Select a pet to start training.</Text>
-      </ScreenContainer>
-    );
-  }
-
-  const activeTraining = activeTrainingByPet[activePet.id];
+  const activeTraining = activePet ? activeTrainingByPet[activePet.id] : undefined;
   const activePlan = TRAINING_PLANS.find((plan) => plan.id === activeTraining?.planId) ?? null;
   const currentDay = activeTraining ? calculateCurrentDay(activeTraining.startDateISO) : 1;
   const todayPlanDay = activePlan
@@ -70,6 +63,31 @@ export function TrainingScreen() {
   const streak = calculateStreak(activeTraining?.completedDayNumbers ?? []);
   const planFinished = activePlan ? completedDays >= activePlan.durationDays : false;
 
+  const pulseScale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (streak <= 0) {
+      pulseScale.setValue(1);
+      return;
+    }
+
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseScale, { toValue: 1.07, duration: 650, useNativeDriver: true }),
+        Animated.timing(pulseScale, { toValue: 1, duration: 650, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [streak, pulseScale]);
+
+  if (!activePet) {
+    return (
+      <ScreenContainer>
+        <Text className="text-xl font-semibold text-slate-ink">Select a pet to start training.</Text>
+      </ScreenContainer>
+    );
+  }
+
   return (
     <ScreenContainer scrollable>
       <SectionHeader
@@ -78,7 +96,7 @@ export function TrainingScreen() {
       />
 
       {activePlan ? (
-        <View className="rounded-card border border-slate-border bg-white p-4 shadow-sm">
+        <View className="rounded-duo-lg border-2 border-duo-border bg-white p-4 shadow-sm">
           <View className="flex-row items-start justify-between">
             <View className="flex-1 pr-3">
               <Text className="text-xs uppercase text-slate-muted">Active plan</Text>
@@ -92,12 +110,22 @@ export function TrainingScreen() {
             </View>
           </View>
 
-          <View className="mt-3 h-2 rounded-pill bg-slate-surface">
+          <View className="mt-3 h-2 rounded-pill bg-duo-card">
             <View className="h-2 rounded-pill bg-sky-brand" style={{ width: `${progressPercent}%` }} />
           </View>
           <View className="mt-3 flex-row justify-between">
             <Text className="text-sm text-slate-muted">Progress: {progressPercent}%</Text>
-            <Text className="text-sm text-slate-muted">Streak: {streak}d</Text>
+            <View className="flex-row items-center gap-2">
+              <HuskyMascot expression={streak > 0 ? 'EXCITED' : 'SAD'} size={32} />
+              <Animated.View style={{ transform: [{ scale: pulseScale }] }}>
+                <Text
+                  className="text-sm font-bold"
+                  style={{ color: '#FF6B3D', fontFamily: 'Fredoka One' }}
+                >
+                  🔥 {streak}d
+                </Text>
+              </Animated.View>
+            </View>
           </View>
 
           {todayPlanDay ? (
@@ -110,7 +138,7 @@ export function TrainingScreen() {
                 return (
                   <TouchableOpacity
                     key={task.id}
-                    className="rounded-2xl border border-slate-border px-3 py-3"
+                    className="rounded-2xl border-2 border-duo-border px-3 py-3"
                     onPress={() => toggleTrainingTask(activePet.id, task.id)}
                     activeOpacity={0.8}
                   >
@@ -136,13 +164,13 @@ export function TrainingScreen() {
               <Text className="text-center text-sm font-semibold text-white">Complete day</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 rounded-2xl border border-slate-border bg-white px-3 py-3"
+              className="flex-1 rounded-2xl border-2 border-duo-border bg-white px-3 py-3"
               onPress={() => resetTrainingPlan(activePet.id)}
             >
               <Text className="text-center text-sm font-semibold text-slate-ink">Reset</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 rounded-2xl border border-slate-border bg-white px-3 py-3"
+              className="flex-1 rounded-2xl border-2 border-duo-border bg-white px-3 py-3"
               onPress={() => restartTrainingPlan(activePet.id)}
             >
               <Text className="text-center text-sm font-semibold text-slate-ink">Restart</Text>
@@ -157,7 +185,7 @@ export function TrainingScreen() {
       <SectionHeader title="Prebuilt Plans" subtitle="Start quickly with a guided routine" />
       <View className="gap-3">
         {TRAINING_PLANS.map((plan) => (
-          <View key={plan.id} className="rounded-card border border-slate-border bg-white p-4 shadow-sm">
+          <View key={plan.id} className="rounded-duo-lg border-2 border-duo-border bg-white p-4 shadow-sm">
             <View className="flex-row items-start justify-between">
               <View className="flex-1 pr-3">
                 <Text className="text-base font-semibold text-slate-ink">{plan.title}</Text>

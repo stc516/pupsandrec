@@ -16,13 +16,17 @@ if linkage != nil
   use_frameworks! :linkage => linkage.to_sym
 end
 
-target 'PupsAndRec' do
+target 'PackStride' do
   config = use_native_modules!
 
   use_react_native!(
     :path => config[:reactNativePath],
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
+
+  # Required by react-native-maps Google Maps provider
+  pod 'GoogleMaps'
+  pod 'Google-Maps-iOS-Utils'
 end
 
 post_install do |installer|
@@ -32,6 +36,34 @@ post_install do |installer|
     '../node_modules/react-native',
     :mac_catalyst_enabled => false,
   )
+
+  provider_path = File.join(__dir__, 'build/generated/ios/RCTThirdPartyComponentsProvider.mm')
+  if File.exist?(provider_path)
+    content = File.read(provider_path)
+    if content.include?('thirdPartyComponents = @{') && !content.include?('// PATCHED: null-safe class resolution')
+      match = content.match(/thirdPartyComponents = @\{(.*?)\};/m)
+      if match
+        dictionary_entries = match[1]
+        replacement = <<~OBJC
+          NSMutableDictionary<NSString *, Class<RCTComponentViewProtocol>> *components = [NSMutableDictionary dictionary];
+          // PATCHED: null-safe class resolution
+          NSDictionary *unsafe = @{#{dictionary_entries}};
+          [unsafe enumerateKeysAndObjectsUsingBlock:^(NSString *key, Class cls, BOOL *stop) {
+            if (cls != Nil) {
+              components[key] = cls;
+            }
+          }];
+          thirdPartyComponents = [components copy];
+        OBJC
+
+        patched = content.sub(/thirdPartyComponents = @\{.*?\};/m, replacement.rstrip)
+        File.write(provider_path, patched)
+        puts '✅ Patched RCTThirdPartyComponentsProvider.mm'
+      end
+    end
+  end
+
+
 
   # Make pods iOS 13+ and allow non-modular includes
   installer.pods_project.targets.each do |target|

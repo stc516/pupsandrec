@@ -1,5 +1,5 @@
 {
-  "name": "PupsAndRec",
+  "name": "packstride",
   "version": "0.0.1",
   "private": true,
   "scripts": {
@@ -7,11 +7,17 @@
     "ios": "react-native run-ios",
     "lint": "eslint .",
     "start": "react-native start",
+    "check-env": "node scripts/check-env.mjs",
+    "check-env:maps": "node scripts/check-env.mjs --skip-required",
     "test": "jest",
+    "test:backend": "node scripts/backend-smoke.mjs",
+    "test:all": "npm run test && npm run test:backend",
+    "verify": "npm run lint && npx tsc --noEmit && npm run test",
     "postinstall": "patch-package"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^1.24.0",
+    "@react-native-community/geolocation": "^3.4.0",
     "@react-navigation/bottom-tabs": "^7.8.5",
     "@react-navigation/native": "^7.1.20",
     "@react-navigation/native-stack": "^7.6.3",
@@ -20,6 +26,8 @@
     "react": "19.1.1",
     "react-native": "0.82.1",
     "react-native-gesture-handler": "^2.29.1",
+    "react-native-image-crop-picker": "^0.51.1",
+    "react-native-maps": "^1.27.2",
     "react-native-reanimated": "^4.1.5",
     "react-native-safe-area-context": "^5.6.2",
     "react-native-screens": "^4.18.0",

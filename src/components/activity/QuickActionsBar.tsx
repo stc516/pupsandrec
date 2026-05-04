@@ -1,4 +1,4 @@
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 type QuickAction = {
   id: string;
@@ -14,14 +14,22 @@ type QuickActionsBarProps = {
   subtitle?: string;
 };
 
+const iconBoxTint: Record<string, string> = {
+  photo: '#EBF7FE',
+  walk: '#FFF0E0',
+  note: '#F0FFF4',
+};
+
 export function QuickActionsBar({
   actions,
   title = 'Quick Actions',
   subtitle,
 }: QuickActionsBarProps) {
   return (
-    <View className="rounded-card border border-slate-border bg-white p-4 shadow-sm">
-      <Text className="text-[11px] font-semibold uppercase tracking-[1.4px] text-slate-muted">Quick Actions</Text>
+    <View className="rounded-duo-lg border-2 border-duo-border bg-white p-4 shadow-sm">
+      <Text className="text-[11px] font-extrabold uppercase tracking-[1.5px] text-[#1A1F3A]">
+        🐾 QUICK ACTIONS
+      </Text>
       <Text className="mt-1 text-lg font-semibold text-slate-ink">{title}</Text>
       {subtitle ? (
         <Text className="mt-1 text-sm text-slate-muted">{subtitle}</Text>
@@ -35,17 +43,20 @@ export function QuickActionsBar({
         {actions.map((action) => (
           <TouchableOpacity
             key={action.id}
-            className="w-[165px] rounded-2xl border border-slate-border bg-slate-surface/60 px-3 py-4"
+            style={styles.pill}
             onPress={action.onPress}
             activeOpacity={0.8}
           >
-            <View className="h-10 w-10 items-center justify-center rounded-xl bg-white">
+            <View
+              style={[
+                styles.iconBox,
+                { backgroundColor: iconBoxTint[action.id] ?? '#F2F2F2' },
+              ]}
+            >
               <Text className="text-2xl">{action.icon}</Text>
             </View>
-            <Text className="mt-2 text-base font-semibold text-slate-ink">
-              {action.label}
-            </Text>
-            <Text className="mt-1 text-sm leading-5 text-slate-muted">{action.description}</Text>
+            <Text style={styles.label}>{action.label}</Text>
+            <Text style={styles.description}>{action.description}</Text>
             <Text className="mt-2 text-xs font-semibold uppercase tracking-wide text-sky-brand">Open</Text>
           </TouchableOpacity>
         ))}
@@ -56,4 +67,34 @@ export function QuickActionsBar({
 
 export default QuickActionsBar;
 
-
+const styles = StyleSheet.create({
+  pill: {
+    width: 165,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    borderColor: '#F2F2F2',
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 12,
+    paddingVertical: 16,
+  },
+  iconBox: {
+    height: 40,
+    width: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
+  },
+  label: {
+    marginTop: 8,
+    fontSize: 12,
+    fontFamily: 'Nunito_800ExtraBold',
+    color: '#1C1C1C',
+  },
+  description: {
+    marginTop: 4,
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: 'Nunito_700Bold',
+    color: '#999999',
+  },
+});

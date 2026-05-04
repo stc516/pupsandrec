@@ -14,7 +14,7 @@ type TimelineCardProps = {
 
 export function TimelineCard({
   icon,
-  accentColor = '#dbeafe',
+  accentColor = '#5BC8F5',
   title,
   subtitle,
   meta,
@@ -23,7 +23,7 @@ export function TimelineCard({
   onPress,
 }: TimelineCardProps) {
   const CardContent = (
-    <View className="rounded-card border border-slate-border bg-white p-4 shadow-sm">
+    <View className="rounded-duo-lg border-2 border-duo-border bg-white p-4 shadow-sm">
       <View className="flex-row items-start gap-3">
         {icon ? (
           <View
@@ -37,14 +37,14 @@ export function TimelineCard({
           <Text className="text-base font-semibold text-slate-ink">{title}</Text>
           <Text className="text-sm text-slate-muted">{subtitle}</Text>
           {meta ? (
-            <View className="mt-2 rounded-2xl bg-slate-surface px-3 py-2">
+            <View className="mt-2 rounded-2xl bg-duo-card px-3 py-2">
               <Text className="text-sm text-slate-muted">{meta}</Text>
             </View>
           ) : null}
         </View>
         <View className="items-end gap-2">
           {badge ? (
-            <Text className="rounded-pill bg-slate-surface px-3 py-1 text-xs font-semibold text-slate-ink">
+            <Text className="rounded-pill bg-duo-card px-3 py-1 text-xs font-semibold text-slate-ink">
               {badge}
             </Text>
           ) : null}

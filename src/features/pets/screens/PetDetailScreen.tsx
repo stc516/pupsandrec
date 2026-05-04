@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { NavigationProp } from '@react-navigation/native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
-import { updatePet as updatePetRemote } from '@/services/pets';
+import { updatePet as updatePetRemote, uploadPetAvatar } from '@/services/pets';
 import { hydrateMedicalCache } from '@/services/medical';
 import { useAppStore } from '@/state/appStore';
 import type { PetsStackParamList, RootStackParamList } from '@/navigation/types';
@@ -12,6 +12,8 @@ import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import SectionHeader from '@/components/sections/SectionHeader';
 import TimelineCard from '@/components/cards/TimelineCard';
+import HuskyMascot from '@/components/mascot/HuskyMascot';
+import { PetAvatar } from '@/components/pets/PetAvatar';
 
 type Props = NativeStackScreenProps<PetsStackParamList, 'PetDetail'>;
 
@@ -30,6 +32,7 @@ export function PetDetailScreen({ route, navigation }: Props) {
   const updatePetLocal = useAppStore((state) => state.updatePet);
   const [isEditingPet, setIsEditingPet] = useState(false);
   const [petError, setPetError] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   const [petForm, setPetForm] = useState({
     name: '',
@@ -56,6 +59,16 @@ export function PetDetailScreen({ route, navigation }: Props) {
     void hydrateMedicalCache(authUser.id, pet.id);
   }, [authUser?.id, pet?.id]);
 
+  const petIdInState = pet?.id ?? '';
+
+  const petMedicalRecords = useMemo(
+    () =>
+      medicalRecords
+        .filter((record) => record.petId === petIdInState)
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    [medicalRecords, petIdInState],
+  );
+
   if (!pet) {
     return (
       <ScreenContainer>
@@ -64,13 +77,27 @@ export function PetDetailScreen({ route, navigation }: Props) {
     );
   }
 
-  const petMedicalRecords = useMemo(
-    () =>
-      medicalRecords
-        .filter((record) => record.petId === pet.id)
-        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
-    [medicalRecords, pet.id],
-  );
+  const handleAvatarUpload = async () => {
+    console.log('avatar tapped', { authUserId: authUser?.id, petId: pet.id });
+    if (!authUser?.id) {
+      console.log('avatar upload blocked — no authUser');
+      return;
+    }
+    setUploadingAvatar(true);
+    try {
+      console.log('opening image picker...');
+      const updated = await uploadPetAvatar(authUser.id, pet.id);
+      console.log('upload complete, new avatar:', updated.avatar);
+      upsertPet(updated);
+    } catch (err: any) {
+      console.log('avatar upload error:', err?.code, err?.message);
+      if (err?.code !== 'E_PICKER_CANCELLED') {
+        setPetError('Failed to upload photo. Please try again.');
+      }
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const savePetDetails = async () => {
     if (!petForm.name.trim()) {
@@ -124,13 +151,20 @@ export function PetDetailScreen({ route, navigation }: Props) {
       />
       <Card className="border-sky-brand/20 bg-sky-brand/5">
         <View className="items-center">
-          <Image source={{ uri: pet.avatar }} className="h-40 w-40 rounded-3xl" />
-          <Text className="mt-4 text-3xl font-semibold text-slate-ink">{pet.name}</Text>
+          <PetAvatar
+            pet={pet}
+            size={160}
+            borderRadius={80}
+            onPress={handleAvatarUpload}
+            uploading={uploadingAvatar}
+          />
+          <Text className="mt-2 text-xs text-slate-muted">Tap to change photo</Text>
+          <Text className="mt-3 text-3xl font-semibold text-slate-ink">{pet.name}</Text>
           <Text className="text-slate-muted">
             {pet.breed} · {calcAge(pet.birthday)} yrs · {pet.sex}
           </Text>
           <View className="mt-3 flex-row gap-3">
-            <Text className="rounded-pill bg-slate-surface px-4 py-1 text-sm text-slate-ink">
+            <Text className="rounded-pill bg-duo-card px-4 py-1 text-sm text-slate-ink">
               {pet.title}
             </Text>
             <Text className="rounded-pill bg-sky-brand/10 px-4 py-1 text-sm text-sky-brand">
@@ -147,38 +181,32 @@ export function PetDetailScreen({ route, navigation }: Props) {
             value={petForm.name}
             onChangeText={(value) => setPetForm((prev) => ({ ...prev, name: value }))}
             placeholder="Name"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={petForm.breed}
             onChangeText={(value) => setPetForm((prev) => ({ ...prev, breed: value }))}
             placeholder="Breed"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={petForm.birthday}
             onChangeText={(value) => setPetForm((prev) => ({ ...prev, birthday: value }))}
             placeholder="Birthday (YYYY-MM-DD)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={petForm.weightLbs}
             onChangeText={(value) => setPetForm((prev) => ({ ...prev, weightLbs: value }))}
             keyboardType="numeric"
             placeholder="Weight (lbs)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={petForm.notes}
             onChangeText={(value) => setPetForm((prev) => ({ ...prev, notes: value }))}
             placeholder="Notes"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
-          />
-          <TextInput
-            value={petForm.avatar}
-            onChangeText={(value) => setPetForm((prev) => ({ ...prev, avatar: value }))}
-            placeholder="Avatar URL (placeholder upload flow)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           {petError ? <Text className="mt-2 text-xs text-rose-500">{petError}</Text> : null}
           <PrimaryButton
@@ -192,23 +220,23 @@ export function PetDetailScreen({ route, navigation }: Props) {
       ) : (
         <Card className="border-0">
           <View className="gap-2">
-            <View className="flex-row justify-between rounded-2xl border border-slate-border px-3 py-2">
+            <View className="flex-row justify-between rounded-2xl border-2 border-duo-border px-3 py-2">
               <Text className="text-sm text-slate-muted">Name</Text>
               <Text className="text-base font-semibold text-slate-ink">{pet.name}</Text>
             </View>
-            <View className="flex-row justify-between rounded-2xl border border-slate-border px-3 py-2">
+            <View className="flex-row justify-between rounded-2xl border-2 border-duo-border px-3 py-2">
               <Text className="text-sm text-slate-muted">Breed</Text>
               <Text className="text-base font-semibold text-slate-ink">{pet.breed}</Text>
             </View>
-            <View className="flex-row justify-between rounded-2xl border border-slate-border px-3 py-2">
+            <View className="flex-row justify-between rounded-2xl border-2 border-duo-border px-3 py-2">
               <Text className="text-sm text-slate-muted">Birthday</Text>
               <Text className="text-base font-semibold text-slate-ink">{pet.birthday}</Text>
             </View>
-            <View className="flex-row justify-between rounded-2xl border border-slate-border px-3 py-2">
+            <View className="flex-row justify-between rounded-2xl border-2 border-duo-border px-3 py-2">
               <Text className="text-sm text-slate-muted">Weight</Text>
               <Text className="text-base font-semibold text-slate-ink">{pet.weightLbs} lbs</Text>
             </View>
-            <View className="rounded-2xl border border-slate-border px-3 py-2">
+            <View className="rounded-2xl border-2 border-duo-border px-3 py-2">
               <Text className="text-sm text-slate-muted">Notes</Text>
               <Text className="text-base font-semibold text-slate-ink">{pet.notes || 'No notes'}</Text>
             </View>
@@ -238,7 +266,12 @@ export function PetDetailScreen({ route, navigation }: Props) {
         ))}
         {petMedicalRecords.length === 0 ? (
           <Card>
-            <Text className="text-sm text-slate-muted">No health records yet.</Text>
+            <View className="flex-row items-center gap-3">
+              <HuskyMascot expression="CURIOUS" size={48} />
+              <Text className="flex-1 text-sm text-slate-muted">
+                No health records yet. Bailey's ready when you are.
+              </Text>
+            </View>
           </Card>
         ) : (
           <Text className="text-xs text-slate-muted">

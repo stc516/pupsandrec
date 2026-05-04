@@ -1,0 +1,11 @@
+Task Name,Description,Time Estimate (h),Sprint Day,Tags
+"D1 — Explore: device location","Add @react-native-community/geolocation (or equivalent). iOS Info.plist NSLocationWhenInUseUsageDescription. Request permission; wire ExploreScreen to use native geolocation with fallback to manual city/zip.",1.5,Day 1,"location;explore;iOS"
+"D1 — Google Maps / Explore config","Env var for API key. Enable Geocoding + Places + Static Maps + billing in GCP. Document APIs and EXPO_PUBLIC_GOOGLE_MAPS_API_KEY in repo (SETUP or README section).",1.5,Day 1,"maps;explore;config"
+"D1 — Start Walk: real or honest UI","Either minimal live session: start/stop + elapsed time + distance from GPS samples (haversine), OR remove/replace misleading GPS copy until tracking exists.",1.5,Day 1,"activity;GPS;UX"
+"D1 — Supabase smoke test","Sign in → create pet → create activity; verify rows in Supabase. List any RLS errors to fix later.",1,Day 1,"backend;supabase;QA"
+"D1 — Buffer / fixes","Fix whatever broke in D1 blocks (build permissions API errors).",0.5,Day 1,"tech-debt"
+"D2 — Start Walk polish","Refine states idle/recording/saved; optional background handling; save activity with real duration/distance.",2,Day 2,"activity;GPS;UX"
+"D2 — API key hygiene","Restrict Google key (iOS bundle). Decide client-only vs Places proxy (Edge Function); document decision.",1.5,Day 2,"security;maps"
+"D2 — App Store prep (copy)","Draft privacy policy bullets: location photos account analytics. List App Store Connect fields still needed (support URL etc.).",1,Day 2,"app-store;legal"
+"D2 — UI micro-pass","Pick 2: PetSwitcher on-accent avatars Explore error copy Start Walk layout. Small scoped PR.",1,Day 2,"UI;polish"
+"D2 — TestFlight checklist","Bump build archive internal TestFlight install sanity: Explore Start Walk login.",0.5,Day 2,"release;iOS"

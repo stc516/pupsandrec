@@ -35,10 +35,15 @@ export const fetchActivities = async (userId: string, petId?: string): Promise<A
   return (data ?? []).map(mapActivityRow);
 };
 
+export type CreateActivityResult = {
+  activity: ActivityLog;
+  xpEarned: number;
+};
+
 export const createActivity = async (
   userId: string,
   payload: Omit<ActivityLog, 'id'>,
-): Promise<ActivityLog> => {
+): Promise<CreateActivityResult> => {
   const supabase = getSupabaseClient();
   const { data, error } = await supabase
     .from('activities')
@@ -46,7 +51,10 @@ export const createActivity = async (
     .select('*')
     .single();
   if (error) throw error;
-  return mapActivityRow(data);
+  const activity = mapActivityRow(data);
+  const xpEarned = useAppStore.getState().awardXP(payload.type);
+  useAppStore.getState().checkAndUpdateStreak();
+  return { activity, xpEarned };
 };
 
 export const updateActivity = async (

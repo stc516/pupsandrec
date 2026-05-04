@@ -26,7 +26,7 @@ export function JournalEntryScreen({ route, navigation }: Props) {
     return (
       <ScreenContainer>
         <SectionHeader title="Entry not found" actionLabel="Close" onActionPress={() => navigation.goBack()} />
-        <View className="rounded-card bg-white p-4 shadow-sm">
+        <View className="rounded-duo-lg bg-white p-4 shadow-sm">
           <Text className="text-sm text-slate-muted">This journal entry no longer exists.</Text>
         </View>
       </ScreenContainer>
@@ -42,21 +42,21 @@ export function JournalEntryScreen({ route, navigation }: Props) {
         onActionPress={() => navigation.goBack()}
       />
       <ScrollView showsVerticalScrollIndicator={false}>
-        <View className="rounded-card bg-white p-4 shadow-sm">
+        <View className="rounded-duo-lg bg-white p-4 shadow-sm">
           <Text className="text-sm uppercase text-slate-muted">Mood</Text>
           <Text className="text-lg font-semibold text-slate-ink">{entry.mood}</Text>
           <View className="mt-3 flex-row flex-wrap gap-2">
             {entry.tags.map((tag) => (
               <Text
                 key={tag}
-                className="rounded-pill bg-slate-surface px-3 py-1 text-xs font-semibold text-slate-muted"
+                className="rounded-pill bg-duo-card px-3 py-1 text-xs font-semibold text-slate-muted"
               >
                 #{tag}
               </Text>
             ))}
           </View>
         </View>
-        <View className="mt-4 rounded-card bg-white p-4 shadow-sm">
+        <View className="mt-4 rounded-duo-lg bg-white p-4 shadow-sm">
           <Text className="text-base text-slate-ink">{entry.body}</Text>
         </View>
       </ScrollView>

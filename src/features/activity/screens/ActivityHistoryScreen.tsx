@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Alert, FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { useTabScreenBottomPadding } from '@/hooks/useTabScreenBottomPadding';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ScreenContainer } from '@/components/layout/ScreenContainer';
 import AppHeader from '@/components/ui/AppHeader';
@@ -7,6 +8,7 @@ import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import TimelineCard from '@/components/cards/TimelineCard';
 import SectionHeader from '@/components/sections/SectionHeader';
+import HuskyMascot from '@/components/mascot/HuskyMascot';
 import {
   deleteActivity as deleteActivityRemote,
   updateActivity as updateActivityRemote,
@@ -31,6 +33,10 @@ const formatDateTime = (iso: string) =>
     minute: '2-digit',
   });
 
+function ActivityListSeparator() {
+  return <View className="h-3" />;
+}
+
 export function ActivityHistoryScreen({ navigation }: Props) {
   const authUser = useAppStore((state) => state.authUser);
   const pets = useAppStore((state) => state.pets);
@@ -47,6 +53,7 @@ export function ActivityHistoryScreen({ navigation }: Props) {
   const [editDistance, setEditDistance] = useState('');
   const [editNotes, setEditNotes] = useState('');
   const [editError, setEditError] = useState<string | null>(null);
+  const listBottomPad = useTabScreenBottomPadding(24);
 
   const petById = useMemo(
     () => pets.reduce<Record<string, string>>((acc, pet) => ({ ...acc, [pet.id]: pet.name }), {}),
@@ -150,7 +157,7 @@ export function ActivityHistoryScreen({ navigation }: Props) {
             <TouchableOpacity
               key={type}
               className={`rounded-pill px-3 py-1 ${
-                typeFilter === type ? 'bg-sky-brand/15' : 'border border-slate-border'
+                typeFilter === type ? 'bg-sky-brand/15' : 'border-2 border-duo-border'
               }`}
               onPress={() => setTypeFilter(type)}
             >
@@ -163,7 +170,7 @@ export function ActivityHistoryScreen({ navigation }: Props) {
             <TouchableOpacity
               key={range}
               className={`rounded-pill px-3 py-1 ${
-                rangeFilter === range ? 'bg-sky-brand/15' : 'border border-slate-border'
+                rangeFilter === range ? 'bg-sky-brand/15' : 'border-2 border-duo-border'
               }`}
               onPress={() => setRangeFilter(range)}
             >
@@ -173,7 +180,7 @@ export function ActivityHistoryScreen({ navigation }: Props) {
             </TouchableOpacity>
           ))}
         </View>
-        <View className="mt-3 rounded-2xl border border-slate-border bg-slate-surface px-3 py-3">
+        <View className="mt-3 rounded-2xl border-2 border-duo-border bg-duo-card px-3 py-3">
           <Text className="text-xs uppercase text-slate-muted">Selection</Text>
           <Text className="text-base font-semibold text-slate-ink">
             {filtered.length} entries · {filteredMinutes} min · {filteredDistance.toFixed(1)} mi
@@ -184,7 +191,7 @@ export function ActivityHistoryScreen({ navigation }: Props) {
         data={filtered}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View className="rounded-card border border-slate-border bg-white p-3 shadow-sm">
+          <View className="rounded-duo-lg border-2 border-duo-border bg-white p-3 shadow-sm">
             <TimelineCard
               icon="🧭"
               title={`${petById[item.petId] ?? 'Pack'} — ${item.type}`}
@@ -195,27 +202,27 @@ export function ActivityHistoryScreen({ navigation }: Props) {
               badge={item.type}
             />
             {editingId === item.id ? (
-              <Card className="mt-2 border-0 bg-slate-surface">
+              <Card variant="nested" className="mt-2">
                 <Text className="text-sm font-semibold text-slate-ink">Edit activity entry</Text>
                 <TextInput
                   value={editDuration}
                   onChangeText={setEditDuration}
                   placeholder="Duration (min)"
                   keyboardType="numeric"
-                  className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                  className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
                 />
                 <TextInput
                   value={editDistance}
                   onChangeText={setEditDistance}
                   placeholder="Distance (mi)"
                   keyboardType="decimal-pad"
-                  className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                  className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
                 />
                 <TextInput
                   value={editNotes}
                   onChangeText={setEditNotes}
                   placeholder="Notes"
-                  className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                  className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
                 />
                 {editError ? <Text className="mt-2 text-xs text-rose-500">{editError}</Text> : null}
                 <View className="mt-2 flex-row gap-2">
@@ -227,7 +234,7 @@ export function ActivityHistoryScreen({ navigation }: Props) {
                     }}
                   />
                   <TouchableOpacity
-                    className="flex-1 rounded-2xl border border-slate-border px-3 py-2"
+                    className="flex-1 rounded-2xl border-2 border-duo-border px-3 py-2"
                     onPress={() => setEditingId(null)}
                   >
                     <Text className="text-center text-sm font-semibold text-slate-ink">Cancel</Text>
@@ -235,15 +242,15 @@ export function ActivityHistoryScreen({ navigation }: Props) {
                 </View>
               </Card>
             ) : (
-              <View className="mt-2 flex-row gap-2 border-t border-slate-border pt-2">
+              <View className="mt-2 flex-row gap-2 border-t border-duo-border pt-2">
                 <TouchableOpacity
-                  className="rounded-pill border border-slate-border px-3 py-2"
+                  className="rounded-pill border-2 border-duo-border px-3 py-2"
                   onPress={() => beginEdit(item.id)}
                 >
                   <Text className="text-xs font-semibold text-slate-ink">Edit</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  className="rounded-pill border border-slate-border px-3 py-2"
+                  className="rounded-pill border-2 border-duo-border px-3 py-2"
                   onPress={() => confirmRemoveActivity(item.id)}
                 >
                   <Text className="text-xs font-semibold text-slate-ink">Delete</Text>
@@ -253,17 +260,21 @@ export function ActivityHistoryScreen({ navigation }: Props) {
           </View>
         )}
         showsVerticalScrollIndicator={false}
-        ItemSeparatorComponent={() => <View className="h-3" />}
+        contentContainerStyle={{ paddingBottom: listBottomPad }}
+        ItemSeparatorComponent={ActivityListSeparator}
         ListEmptyComponent={
           <Card>
-            <Text className="text-sm text-slate-muted">No activities match these filters.</Text>
+            <View className="flex-row items-center gap-3">
+              <HuskyMascot expression="CURIOUS" size={52} />
+              <Text className="flex-1 text-sm text-slate-muted">No adventures match these filters.</Text>
+            </View>
           </Card>
         }
       />
       <TouchableOpacity className="mt-3" onPress={() => navigation.goBack()}>
         <TimelineCard
           icon="↩️"
-          accentColor="#e2e8f0"
+          accentColor="#5BC8F5"
           title="Back to Activity Overview"
           subtitle="Return to live tracker"
         />

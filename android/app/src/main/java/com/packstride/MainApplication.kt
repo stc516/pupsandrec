@@ -1,4 +1,4 @@
-package com.pupsandrec
+package com.packstride
 
 import android.app.Application
 import com.facebook.react.PackageList

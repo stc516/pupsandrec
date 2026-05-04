@@ -7,6 +7,7 @@ import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import SectionHeader from '@/components/sections/SectionHeader';
 import TimelineCard from '@/components/cards/TimelineCard';
+import HuskyMascot from '@/components/mascot/HuskyMascot';
 import {
   createMedicalRecord as createMedicalRecordRemote,
   deleteMedicalRecord as deleteMedicalRecordRemote,
@@ -252,7 +253,7 @@ export function MedicalScreen({ route }: Props) {
               <TouchableOpacity
                 key={type}
                 className={`rounded-pill px-3 py-1 ${
-                  form.type === type ? 'bg-sky-brand/15' : 'border border-slate-border'
+                  form.type === type ? 'bg-sky-brand/15' : 'border-2 border-duo-border'
                 }`}
                 onPress={() => setForm((prev) => ({ ...prev, type }))}
               >
@@ -266,43 +267,43 @@ export function MedicalScreen({ route }: Props) {
             value={form.title}
             onChangeText={(value) => setForm((prev) => ({ ...prev, title: value }))}
             placeholder="Title"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.notes}
             onChangeText={(value) => setForm((prev) => ({ ...prev, notes: value }))}
             placeholder="Notes"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.date}
             onChangeText={(value) => setForm((prev) => ({ ...prev, date: value }))}
             placeholder="Date (YYYY-MM-DD)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.medication}
             onChangeText={(value) => setForm((prev) => ({ ...prev, medication: value }))}
             placeholder="Medication (optional)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.dosage}
             onChangeText={(value) => setForm((prev) => ({ ...prev, dosage: value }))}
             placeholder="Dosage (optional)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.veterinarian}
             onChangeText={(value) => setForm((prev) => ({ ...prev, veterinarian: value }))}
             placeholder="Veterinarian (optional)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.attachmentsText}
             onChangeText={(value) => setForm((prev) => ({ ...prev, attachmentsText: value }))}
             placeholder="Attachment URLs (comma separated)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           {error ? <Text className="mt-2 text-xs text-rose-500">{error}</Text> : null}
           <View className="mt-3 flex-row gap-2">
@@ -312,7 +313,7 @@ export function MedicalScreen({ route }: Props) {
               onPress={saveRecord}
             />
             <TouchableOpacity
-              className="flex-1 rounded-2xl border border-slate-border px-3 py-3"
+              className="flex-1 rounded-2xl border-2 border-duo-border px-3 py-3"
               onPress={() => {
                 setIsComposerOpen(false);
                 resetForm();
@@ -341,15 +342,15 @@ export function MedicalScreen({ route }: Props) {
                 .join(' · ')}
               badge="Medical"
             />
-            <View className="mt-2 flex-row gap-2 border-t border-slate-border pt-2">
+            <View className="mt-2 flex-row gap-2 border-t border-duo-border pt-2">
               <TouchableOpacity
-                className="rounded-pill border border-slate-border bg-white px-3 py-2"
+                className="rounded-pill border-2 border-duo-border bg-white px-3 py-2"
                 onPress={() => beginEdit(item.id)}
               >
                 <Text className="text-xs font-semibold text-slate-ink">Edit</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="rounded-pill border border-slate-border bg-white px-3 py-2"
+                className="rounded-pill border-2 border-duo-border bg-white px-3 py-2"
                 onPress={() => confirmRemoveRecord(item.id)}
               >
                 <Text className="text-xs font-semibold text-slate-ink">Delete</Text>
@@ -358,9 +359,14 @@ export function MedicalScreen({ route }: Props) {
           </Card>
         ))}
         {records.length === 0 ? (
-          <Card className="border-dashed bg-slate-surface">
-            <Text className="text-base font-semibold text-slate-ink">No medical records yet</Text>
-            <Text className="mt-1 text-sm text-slate-muted">Create your first medical record to build this timeline.</Text>
+          <Card variant="soft">
+            <View className="flex-row items-center gap-3">
+              <HuskyMascot expression="CURIOUS" size={52} />
+              <View className="flex-1">
+                <Text className="text-base font-semibold text-slate-ink">No medical records yet</Text>
+                <Text className="mt-1 text-sm text-slate-muted">Bailey's ready to track the good stuff.</Text>
+              </View>
+            </View>
             <PrimaryButton label="Create medical record" className="mt-3" onPress={beginCreate} />
           </Card>
         ) : null}

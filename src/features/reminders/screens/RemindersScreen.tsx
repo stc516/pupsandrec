@@ -5,6 +5,7 @@ import AppHeader from '@/components/ui/AppHeader';
 import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import SectionHeader from '@/components/sections/SectionHeader';
+import HuskyMascot from '@/components/mascot/HuskyMascot';
 import {
   createReminder as createReminderRemote,
   deleteReminder as deleteReminderRemote,
@@ -263,7 +264,7 @@ export function RemindersScreen() {
       <Card className="border-0">
         <View className="flex-row items-center justify-between">
           <TouchableOpacity
-            className="rounded-pill border border-slate-border px-3 py-1"
+            className="rounded-pill border-2 border-duo-border px-3 py-1"
             onPress={() =>
               setCurrentMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))
             }
@@ -274,7 +275,7 @@ export function RemindersScreen() {
             {currentMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
           </Text>
           <TouchableOpacity
-            className="rounded-pill border border-slate-border px-3 py-1"
+            className="rounded-pill border-2 border-duo-border px-3 py-1"
             onPress={() =>
               setCurrentMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))
             }
@@ -344,26 +345,26 @@ export function RemindersScreen() {
                     value={editState.title}
                     onChangeText={(value) => setEditState((prev) => ({ ...prev, title: value }))}
                     placeholder="Reminder title"
-                    className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                    className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
                   />
                   <TextInput
                     value={editState.date}
                     onChangeText={(value) => setEditState((prev) => ({ ...prev, date: value }))}
                     placeholder="YYYY-MM-DD"
-                    className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                    className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
                   />
                   <TextInput
                     value={editState.time}
                     onChangeText={(value) => setEditState((prev) => ({ ...prev, time: value }))}
                     placeholder="HH:mm"
-                    className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                    className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
                   />
                   <View className="flex-row flex-wrap gap-2">
                     {frequencies.map((freq) => (
                       <TouchableOpacity
                         key={freq}
                         className={`rounded-pill px-3 py-1 ${
-                          editState.frequency === freq ? 'bg-sky-brand/15' : 'border border-slate-border'
+                          editState.frequency === freq ? 'bg-sky-brand/15' : 'border-2 border-duo-border'
                         }`}
                         onPress={() => setEditState((prev) => ({ ...prev, frequency: freq }))}
                       >
@@ -378,13 +379,13 @@ export function RemindersScreen() {
                         onChangeText={(value) => setEditState((prev) => ({ ...prev, interval: value }))}
                         placeholder="Interval"
                         keyboardType="number-pad"
-                        className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                        className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
                       />
                       <TextInput
                         value={editState.until}
                         onChangeText={(value) => setEditState((prev) => ({ ...prev, until: value }))}
                         placeholder="Until date (YYYY-MM-DD, optional)"
-                        className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                        className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
                       />
                     </>
                   ) : null}
@@ -397,7 +398,7 @@ export function RemindersScreen() {
                       }}
                     />
                     <TouchableOpacity
-                      className="flex-1 rounded-2xl border border-slate-border px-3 py-3"
+                      className="flex-1 rounded-2xl border-2 border-duo-border px-3 py-3"
                       onPress={() => setEditingReminderId(null)}
                     >
                       <Text className="text-center text-sm font-semibold text-slate-ink">Cancel</Text>
@@ -418,15 +419,15 @@ export function RemindersScreen() {
                       ? ` · repeats ${reminder.recurrence.frequency}`
                       : ''}
                   </Text>
-                  <View className="mt-2 flex-row gap-2 border-t border-slate-border pt-2">
+                  <View className="mt-2 flex-row gap-2 border-t border-duo-border pt-2">
                     <TouchableOpacity
-                      className="rounded-pill border border-slate-border bg-white px-3 py-2"
+                      className="rounded-pill border-2 border-duo-border bg-white px-3 py-2"
                       onPress={() => beginEdit(reminder.id)}
                     >
                       <Text className="text-xs font-semibold text-slate-ink">Edit</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      className="rounded-pill border border-slate-border bg-white px-3 py-2"
+                      className="rounded-pill border-2 border-duo-border bg-white px-3 py-2"
                       onPress={() => confirmRemoveReminder(reminder.id)}
                     >
                       <Text className="text-xs font-semibold text-slate-ink">Delete</Text>
@@ -438,11 +439,16 @@ export function RemindersScreen() {
           );
         })}
         {remindersForSelectedDate.length === 0 ? (
-          <Card className="border-dashed bg-slate-surface">
-            <Text className="text-base font-semibold text-slate-ink">No reminders on this date</Text>
-            <Text className="mt-1 text-sm text-slate-muted">Add one below to keep routines on track.</Text>
+          <Card variant="soft">
+            <View className="flex-row items-center gap-3">
+              <HuskyMascot expression="CURIOUS" size={52} />
+              <View className="flex-1">
+                <Text className="text-base font-semibold text-slate-ink">No adventures scheduled</Text>
+                <Text className="mt-1 text-sm text-slate-muted">Bailey's ready when you add a reminder.</Text>
+              </View>
+            </View>
             <TouchableOpacity
-              className="mt-3 rounded-2xl border border-slate-border bg-white px-3 py-3"
+              className="mt-3 rounded-2xl border-2 border-duo-border bg-white px-3 py-3"
               onPress={() => setFormState((prev) => ({ ...prev, date: formatDateInput(selectedDate) }))}
             >
               <Text className="text-center text-sm font-semibold text-slate-ink">Use selected date</Text>
@@ -458,26 +464,26 @@ export function RemindersScreen() {
             value={formState.title}
             onChangeText={(value) => setFormState((prev) => ({ ...prev, title: value }))}
             placeholder="Reminder title"
-            className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={formState.date}
             onChangeText={(value) => setFormState((prev) => ({ ...prev, date: value }))}
             placeholder="YYYY-MM-DD"
-            className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={formState.time}
             onChangeText={(value) => setFormState((prev) => ({ ...prev, time: value }))}
             placeholder="HH:mm"
-            className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <View className="flex-row flex-wrap gap-2">
             {reminderTypes.map((type) => (
               <TouchableOpacity
                 key={type}
                 className={`rounded-pill px-3 py-1 ${
-                  formState.type === type ? 'bg-sky-brand/15' : 'border border-slate-border'
+                  formState.type === type ? 'bg-sky-brand/15' : 'border-2 border-duo-border'
                 }`}
                 onPress={() => setFormState((prev) => ({ ...prev, type }))}
               >
@@ -492,7 +498,7 @@ export function RemindersScreen() {
               <TouchableOpacity
                 key={freq}
                 className={`rounded-pill px-3 py-1 ${
-                  formState.frequency === freq ? 'bg-sky-brand/15' : 'border border-slate-border'
+                  formState.frequency === freq ? 'bg-sky-brand/15' : 'border-2 border-duo-border'
                 }`}
                 onPress={() => setFormState((prev) => ({ ...prev, frequency: freq }))}
               >
@@ -507,13 +513,13 @@ export function RemindersScreen() {
                 onChangeText={(value) => setFormState((prev) => ({ ...prev, interval: value }))}
                 placeholder="Interval"
                 keyboardType="number-pad"
-                className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
               />
               <TextInput
                 value={formState.until}
                 onChangeText={(value) => setFormState((prev) => ({ ...prev, until: value }))}
                 placeholder="Until date (YYYY-MM-DD, optional)"
-                className="rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+                className="rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
               />
             </>
           ) : null}

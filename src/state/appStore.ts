@@ -4,6 +4,26 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { samplePets } from '@/data/samplePets';
 import type { HealthRecord, HealthRecordType, PetProfile } from '@/types/pet';
 
+export const XP_VALUES = {
+  walk: 30,
+  run: 40,
+  fetch: 20,
+  training: 25,
+  journal: 15,
+  photo: 10,
+  reminder: 5,
+  default: 20,
+} as const;
+
+function activityTypeToXpKey(activityType: string): keyof typeof XP_VALUES {
+  if (activityType === 'park') return 'walk';
+  if (activityType === 'play') return 'fetch';
+  if (activityType in XP_VALUES && activityType !== 'default') {
+    return activityType as keyof typeof XP_VALUES;
+  }
+  return 'default';
+}
+
 type ThemeMode = 'light' | 'dark' | 'system';
 export type PetContextMode = 'single' | 'all';
 export type TrainingDifficulty = 'easy' | 'medium' | 'hard';
@@ -109,6 +129,15 @@ export type MedicalRecord = {
 export type OnboardingState = {
   introSeen: boolean;
   dismissed: boolean;
+};
+
+export type StreakData = {
+  currentStreak: number;
+  longestStreak: number;
+  lastLoggedDate: string | null;
+  totalXP: number;
+  todayXP: number;
+  lastXPDate: string | null;
 };
 
 export type AuthUserState = {
@@ -232,6 +261,7 @@ type AppState = {
   feedPosts: FeedPost[];
   medicalRecords: MedicalRecord[];
   activeTrainingByPet: Record<string, ActiveTrainingState | undefined>;
+  streak: StreakData;
   setActivePet: (id: string) => void;
   setAllPetsMode: () => void;
   setPetContextMode: (mode: PetContextMode) => void;
@@ -297,6 +327,9 @@ type AppState = {
   completeTrainingDay: (petId: string, dayNumber: number, requiredTaskIds: string[]) => boolean;
   resetTrainingPlan: (petId: string) => void;
   restartTrainingPlan: (petId: string) => void;
+  awardXP: (activityType: string) => number;
+  checkAndUpdateStreak: () => void;
+  resetDailyXPIfNeeded: () => void;
 };
 
 export const useAppStore = create<AppState>()(
@@ -370,6 +403,14 @@ export const useAppStore = create<AppState>()(
   feedPosts: [],
   medicalRecords: [],
   activeTrainingByPet: {},
+  streak: {
+    currentStreak: 0,
+    longestStreak: 0,
+    lastLoggedDate: null,
+    totalXP: 0,
+    todayXP: 0,
+    lastXPDate: null,
+  },
   setActivePet: (id) => set({ activePetId: id, petContextMode: 'single' }),
   setAllPetsMode: () => set({ petContextMode: 'all' }),
   setPetContextMode: (mode) => set({ petContextMode: mode }),
@@ -425,9 +466,7 @@ export const useAppStore = create<AppState>()(
           birthday: input.birthday,
           weightLbs: input.weightLbs,
           notes: input.notes.trim(),
-          avatar:
-            input.avatar?.trim() ||
-            'https://images.unsplash.com/photo-1548192759-98c07c6632ce?auto=format&fit=crop&w=900&q=80',
+          avatar: input.avatar?.trim() || '',
           color: 'Unknown',
           sex: 'female',
           gallery: [],
@@ -540,7 +579,7 @@ export const useAppStore = create<AppState>()(
       onboarding: { ...state.onboarding, introSeen: true, dismissed: false },
     })),
   restartOnboarding: () =>
-    set((state) => ({
+    set(() => ({
       onboarding: { introSeen: false, dismissed: false },
     })),
   addReminder: (input) =>
@@ -783,9 +822,54 @@ export const useAppStore = create<AppState>()(
         },
       };
     }),
+  awardXP: (activityType: string) => {
+    const xp = XP_VALUES[activityTypeToXpKey(activityType)];
+    const today = new Date().toISOString().split('T')[0];
+    set((state) => {
+      const isNewDay = state.streak.lastXPDate !== today;
+      return {
+        streak: {
+          ...state.streak,
+          totalXP: state.streak.totalXP + xp,
+          todayXP: isNewDay ? xp : state.streak.todayXP + xp,
+          lastXPDate: today,
+        },
+      };
+    });
+    return xp;
+  },
+  checkAndUpdateStreak: () => {
+    const today = new Date().toISOString().split('T')[0];
+    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+
+    set((state) => {
+      const last = state.streak.lastLoggedDate;
+      if (last === today) return {};
+
+      const newStreak = last === yesterday ? state.streak.currentStreak + 1 : 1;
+
+      return {
+        streak: {
+          ...state.streak,
+          currentStreak: newStreak,
+          longestStreak: Math.max(newStreak, state.streak.longestStreak),
+          lastLoggedDate: today,
+        },
+      };
+    });
+  },
+  resetDailyXPIfNeeded: () => {
+    const today = new Date().toISOString().split('T')[0];
+    set((state) => {
+      if (state.streak.lastXPDate !== today) {
+        return { streak: { ...state.streak, todayXP: 0 } };
+      }
+      return {};
+    });
+  },
     }),
     {
-      name: 'pupsandrec-mobile-store',
+      name: 'packstride-mobile-store',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         pets: state.pets,
@@ -801,6 +885,7 @@ export const useAppStore = create<AppState>()(
         feedPosts: state.feedPosts,
         medicalRecords: state.medicalRecords,
         activeTrainingByPet: state.activeTrainingByPet,
+        streak: state.streak,
       }),
     },
   ),

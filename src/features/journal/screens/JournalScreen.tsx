@@ -8,6 +8,7 @@ import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import SectionHeader from '@/components/sections/SectionHeader';
 import TimelineCard from '@/components/cards/TimelineCard';
+import HuskyMascot from '@/components/mascot/HuskyMascot';
 import {
   createJournalEntry,
   deleteJournalEntry as deleteJournalEntryRemote,
@@ -253,33 +254,33 @@ export function JournalScreen({ navigation }: Props) {
             value={form.title}
             onChangeText={(value) => setForm((prev) => ({ ...prev, title: value }))}
             placeholder="Title"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.body}
             onChangeText={(value) => setForm((prev) => ({ ...prev, body: value }))}
             placeholder="What happened today?"
             multiline
-            className="mt-2 min-h-[100px] rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 min-h-[100px] rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.mood}
             onChangeText={(value) => setForm((prev) => ({ ...prev, mood: value }))}
             placeholder="Mood (e.g. Grateful)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
           <TextInput
             value={form.tags}
             onChangeText={(value) => setForm((prev) => ({ ...prev, tags: value }))}
             placeholder="Tags (comma separated)"
-            className="mt-2 rounded-2xl border border-slate-border px-3 py-2 text-slate-ink"
+            className="mt-2 rounded-2xl border-2 border-duo-border px-3 py-2 text-slate-ink"
           />
-          <View className="mt-2 flex-row items-center justify-between rounded-2xl border border-slate-border px-3 py-2">
+          <View className="mt-2 flex-row items-center justify-between rounded-2xl border-2 border-duo-border px-3 py-2">
             <Text className="text-sm font-semibold text-slate-ink">Share with feed</Text>
             <Switch
               value={form.shared}
               onValueChange={(value) => setForm((prev) => ({ ...prev, shared: value }))}
-              trackColor={{ true: '#4ea8ff', false: '#cbd5f5' }}
+              trackColor={{ true: '#FF6B3D', false: '#FFF8F3' }}
               thumbColor="#ffffff"
             />
           </View>
@@ -291,7 +292,7 @@ export function JournalScreen({ navigation }: Props) {
               onPress={saveEntry}
             />
             <TouchableOpacity
-              className="flex-1 rounded-2xl border border-slate-border px-3 py-3"
+              className="flex-1 rounded-2xl border-2 border-duo-border px-3 py-3"
               onPress={() => {
                 setIsComposerOpen(false);
                 resetForm();
@@ -318,7 +319,7 @@ export function JournalScreen({ navigation }: Props) {
               {entry.tags.map((tag) => (
                 <Text
                   key={tag}
-                  className="rounded-pill bg-slate-surface px-3 py-1 text-xs font-semibold text-slate-muted"
+                  className="rounded-pill bg-duo-card px-3 py-1 text-xs font-semibold text-slate-muted"
                 >
                   #{tag}
                 </Text>
@@ -327,15 +328,15 @@ export function JournalScreen({ navigation }: Props) {
                 Mood: {entry.mood}
               </Text>
             </View>
-            <View className="mt-3 flex-row gap-2 border-t border-slate-border pt-2">
+            <View className="mt-3 flex-row gap-2 border-t border-duo-border pt-2">
               <TouchableOpacity
-                className="rounded-pill border border-slate-border px-3 py-2"
+                className="rounded-pill border-2 border-duo-border px-3 py-2"
                 onPress={() => startEdit(entry.id)}
               >
                 <Text className="text-xs font-semibold text-slate-ink">Edit</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                className="rounded-pill border border-slate-border px-3 py-2"
+                className="rounded-pill border-2 border-duo-border px-3 py-2"
                 onPress={() => confirmRemoveEntry(entry.id)}
               >
                 <Text className="text-xs font-semibold text-slate-ink">Delete</Text>
@@ -344,9 +345,14 @@ export function JournalScreen({ navigation }: Props) {
           </Card>
         ))}
         {sortedEntries.length === 0 ? (
-          <Card className="border-dashed bg-slate-surface">
-            <Text className="text-base font-semibold text-slate-ink">No journal entries yet</Text>
-            <Text className="mt-1 text-sm text-slate-muted">Create your first memory to start the timeline.</Text>
+          <Card variant="soft">
+            <View className="flex-row items-center gap-3">
+              <HuskyMascot expression="CURIOUS" size={52} />
+              <View className="flex-1">
+                <Text className="text-base font-semibold text-slate-ink">No adventures yet</Text>
+                <Text className="mt-1 text-sm text-slate-muted">Bailey's ready when you are!</Text>
+              </View>
+            </View>
             <PrimaryButton label="Create journal entry" className="mt-3" onPress={startCreate} />
           </Card>
         ) : null}

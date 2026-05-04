@@ -30,7 +30,7 @@ import {
 } from '@/navigation/theme';
 
 declare global {
-  var __pupsAuth:
+  var __packstrideAuth:
     | {
         signUp: typeof signUp;
         signIn: typeof signIn;
@@ -48,6 +48,10 @@ function App(): JSX.Element {
   const authUser = useAppStore((state) => state.authUser);
 
   useEffect(() => {
+    useAppStore.getState().resetDailyXPIfNeeded();
+  }, []);
+
+  useEffect(() => {
     void restoreSession();
     const unsubscribe = subscribeToAuthChanges();
     return unsubscribe;
@@ -55,7 +59,7 @@ function App(): JSX.Element {
 
   useEffect(() => {
     if (!__DEV__) return;
-    globalThis.__pupsAuth = {
+    globalThis.__packstrideAuth = {
       signUp,
       signIn,
       signOut,

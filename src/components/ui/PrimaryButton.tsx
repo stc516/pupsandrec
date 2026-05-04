@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
+import { DUO } from '@/theme/duolingoStyle';
 
 type PrimaryButtonProps = {
   label: string;
@@ -10,6 +12,32 @@ type PrimaryButtonProps = {
   icon?: ReactNode;
 };
 
+const faceStyle = (pressed: boolean, disabled: boolean): ViewStyle => ({
+  backgroundColor: DUO.primary,
+  borderRadius: DUO.radiusLg,
+  paddingVertical: 14,
+  paddingHorizontal: 20,
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: 52,
+  opacity: disabled ? 0.5 : 1,
+  borderBottomWidth: pressed || disabled ? 0 : DUO.edgeWidth,
+  borderBottomColor: DUO.primaryEdge,
+  transform: [{ translateY: pressed && !disabled ? DUO.pressTranslateY : 0 }],
+  ...Platform.select({
+    ios: {
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: pressed ? 0 : 1 },
+      shadowOpacity: pressed ? 0 : 0.12,
+      shadowRadius: pressed ? 0 : 2,
+    },
+    android: {
+      elevation: pressed ? 2 : 5,
+    },
+    default: {},
+  }),
+});
+
 export function PrimaryButton({
   label,
   onPress,
@@ -18,49 +46,35 @@ export function PrimaryButton({
   disabled = false,
   icon,
 }: PrimaryButtonProps) {
+  const flexOne = className.includes('flex-1');
+
   return (
-    <TouchableOpacity
-      style={[styles.button, disabled ? styles.buttonDisabled : null]}
-      className={className}
-      onPress={onPress}
-      activeOpacity={0.85}
+    <Pressable
+      accessibilityRole="button"
       disabled={disabled}
+      onPress={onPress}
+      className={className}
+      style={flexOne ? { flex: 1 } : undefined}
     >
-      <View style={styles.content}>
-        {icon}
-        <Text style={styles.label} className={textClassName}>
-          {label}
-        </Text>
-      </View>
-    </TouchableOpacity>
+      {({ pressed }) => (
+        <View
+          style={[
+            faceStyle(pressed, disabled),
+            flexOne ? { flex: 1, alignSelf: 'stretch' } : null,
+          ]}
+        >
+          <View className="flex-row items-center justify-center gap-2">
+            {icon}
+            <Text
+              className={`font-fredoka text-base text-center text-white ${textClassName}`.trim()}
+            >
+              {label}
+            </Text>
+          </View>
+        </View>
+      )}
+    </Pressable>
   );
 }
 
 export default PrimaryButton;
-
-const styles = StyleSheet.create({
-  button: {
-    minHeight: 46,
-    borderRadius: 12,
-    backgroundColor: '#0f172a',
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
-  content: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  label: {
-    textAlign: 'center',
-    color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-});

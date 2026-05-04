@@ -1,9 +1,11 @@
 import { Image, Text, TouchableOpacity, View } from 'react-native';
+import { PetAvatar } from '@/components/pets/PetAvatar';
 
 export type Post = {
   id: string;
   petId?: string;
   petName: string;
+  petBreed: string;
   petAvatar: string;
   mediaUrl: string;
   caption: string;
@@ -24,7 +26,7 @@ export function PostCard({ post, onPressPet, onPressCard }: PostCardProps) {
 
   return (
     <CardWrapper
-      className="mb-6 overflow-hidden rounded-card border border-slate-border bg-white pb-4 shadow-sm"
+      className="mb-6 overflow-hidden rounded-duo-lg border-2 border-duo-border bg-white pb-4 shadow-sm"
       activeOpacity={0.9}
       onPress={onPressCard}
     >
@@ -34,27 +36,27 @@ export function PostCard({ post, onPressPet, onPressCard }: PostCardProps) {
           onPress={onPressPet}
           activeOpacity={0.85}
         >
-          <Image source={{ uri: post.petAvatar }} className="h-10 w-10 rounded-full" />
+          <PetAvatar pet={{ breed: post.petBreed, avatar: post.petAvatar }} size={40} borderRadius={20} />
           <View className="flex-1">
             <Text className="font-semibold text-slate-ink">{post.petName}</Text>
             <Text className="mt-1 text-xs uppercase tracking-wide text-slate-muted">
               {post.timestamp}
             </Text>
           </View>
-          <View className="rounded-pill bg-slate-surface px-3 py-1">
+          <View className="rounded-pill bg-duo-card px-3 py-1">
             <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-muted">Post</Text>
           </View>
         </TouchableOpacity>
       ) : (
         <View className="flex-row items-center gap-3 px-4 py-4">
-          <Image source={{ uri: post.petAvatar }} className="h-10 w-10 rounded-full" />
+          <PetAvatar pet={{ breed: post.petBreed, avatar: post.petAvatar }} size={40} borderRadius={20} />
           <View className="flex-1">
             <Text className="font-semibold text-slate-ink">{post.petName}</Text>
             <Text className="mt-1 text-xs uppercase tracking-wide text-slate-muted">
               {post.timestamp}
             </Text>
           </View>
-          <View className="rounded-pill bg-slate-surface px-3 py-1">
+          <View className="rounded-pill bg-duo-card px-3 py-1">
             <Text className="text-[11px] font-semibold uppercase tracking-wide text-slate-muted">Post</Text>
           </View>
         </View>
@@ -69,7 +71,7 @@ export function PostCard({ post, onPressPet, onPressCard }: PostCardProps) {
             <Text className="text-sm font-medium text-sky-brand">#{post.tags.join(' #')}</Text>
           </View>
         ) : null}
-        <View className="mt-4 flex-row items-center gap-4 border-t border-slate-border pt-3">
+        <View className="mt-4 flex-row items-center gap-4 border-t border-duo-border pt-3">
           <Text className="text-xs font-medium text-slate-muted">
             ❤️ {post.likes.toLocaleString()}
           </Text>

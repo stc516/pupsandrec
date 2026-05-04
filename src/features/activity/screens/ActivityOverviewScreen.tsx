@@ -9,6 +9,7 @@ import AppHeader from '@/components/ui/AppHeader';
 import Card from '@/components/ui/Card';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import SectionHeader from '@/components/sections/SectionHeader';
+import HuskyMascot from '@/components/mascot/HuskyMascot';
 import { useAppStore } from '@/state/appStore';
 import type { ActivityStackParamList } from '@/navigation/types';
 import type { ActivityLog } from '@/state/appStore';
@@ -105,7 +106,7 @@ export function ActivityOverviewScreen({ navigation }: Props) {
             onPress={() => navigation.navigate('StartWalk')}
           />
           <TouchableOpacity
-            className="flex-1 rounded-2xl border border-slate-border bg-white px-3 py-3"
+            className="flex-1 rounded-2xl border-2 border-duo-border bg-white px-3 py-3"
             onPress={() => navigation.navigate('ActivityHistory')}
           >
             <Text className="text-center text-sm font-semibold text-slate-ink">View history</Text>
@@ -114,27 +115,27 @@ export function ActivityOverviewScreen({ navigation }: Props) {
       </Card>
       <SectionHeader
         title="Performance Snapshot"
-        subtitle="Stay on streak"
+        subtitle="Weekly movement at a glance"
         actionLabel="History"
         onActionPress={() => navigation.navigate('ActivityHistory')}
       />
       <ActivityPreviewCard
         distance={`${weekDistance.toFixed(1)} mi`}
         duration={`${weekMinutes} min`}
-        badgesEarned={badges.length > 0 ? badges : ['Start your streak']}
-        nextGoal="Log 10 miles this week to hit Explorer Lv. 4"
+        badgesEarned={badges.length > 0 ? badges : []}
+        nextGoal="Aim for steady weekly mileage—small wins add up."
       />
       <Card className="border-0">
         <Text className="text-lg font-semibold text-slate-ink">Analytics</Text>
         <View className="mt-3 flex-row gap-3">
-          <View className="flex-1 rounded-2xl border border-slate-border bg-slate-surface px-3 py-3">
+          <View className="flex-1 rounded-2xl border-2 border-duo-border bg-duo-card px-3 py-3">
             <Text className="text-xs uppercase text-slate-muted">Weekly</Text>
             <Text className="text-base font-semibold text-slate-ink">
               {weekActivities.length} entries
             </Text>
             <Text className="text-sm text-slate-muted">{weekMinutes} min · {weekDistance.toFixed(1)} mi</Text>
           </View>
-          <View className="flex-1 rounded-2xl border border-slate-border bg-slate-surface px-3 py-3">
+          <View className="flex-1 rounded-2xl border-2 border-duo-border bg-duo-card px-3 py-3">
             <Text className="text-xs uppercase text-slate-muted">30-day</Text>
             <Text className="text-base font-semibold text-slate-ink">
               {thirtyDayActivities.length} entries
@@ -175,7 +176,12 @@ export function ActivityOverviewScreen({ navigation }: Props) {
         ))}
         {petActivities.length === 0 ? (
           <Card>
-            <Text className="text-sm text-slate-muted">No activity yet. Start your first walk.</Text>
+            <View className="flex-row items-center gap-3">
+              <HuskyMascot expression="CURIOUS" size={52} />
+              <Text className="flex-1 text-sm text-slate-muted">
+                No adventures yet — Bailey's ready when you are!
+              </Text>
+            </View>
           </Card>
         ) : null}
       </View>

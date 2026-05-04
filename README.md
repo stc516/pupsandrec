@@ -1,36 +1,29 @@
-# Pups & Rec Mobile (React Native CLI)
+# PackStride Mobile (React Native CLI)
 
-Mobile app for Pups & Rec built with React Native CLI, Zustand, and Supabase.
+Mobile app for **PackStride** built with React Native CLI, Zustand, and Supabase.
 
-## Run Locally
+## Requirements
 
-```sh
+- Node 20+
+- Xcode + CocoaPods (iOS)
+- Android Studio / SDK (Android)
+
+## Setup
+
+```bash
 npm install
-npm run start -- --reset-cache
+cd ios && pod install && cd ..
 ```
 
-In a second terminal:
+Copy `.env.example` to `.env` and add Supabase (and optional Maps) keys. See `docs/NEXT_STEPS_OPERATOR.md`.
 
-```sh
-npm run ios
-# or
-npm run android
-```
+## Scripts
 
-## Important Repo Separation
+- `npm run android` / `npm run ios` — run the app
+- `npm run lint` — ESLint
+- `npm run check-env` — verify env vars are set (non-secret)
+- `npm run test` — Jest
 
-- This repository is **mobile-only**.
-- It should deploy through iOS/Android distribution flows (TestFlight / Play testing), **not Vercel**.
-- Web deployments live in the separate web repository (`pupsandrecwebapp`).
+## Web
 
-## Git Branch Recommendation
-
-- Keep mobile work on a feature branch (for example `feature/mobile-parity`).
-- Run smoke tests before merging to `main`.
-
-## Pre-Tester Technical Checklist
-
-- Fresh boot with clean Metro cache (`npm run start -- --reset-cache`)
-- Auth cycle: sign up/login -> relaunch -> sign out -> sign in as another user
-- Cross-user data isolation check for pets/journal/activity/feed/medical/reminders
-- One create/edit/delete pass in each domain
+A companion web app may live in a separate repository; coordinate deployment with that repo’s README.
